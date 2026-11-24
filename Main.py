@@ -4,20 +4,22 @@ import pygame.display
 
 import Config
 from Block import Blocks
-from Event import EventHandler, EventBus, GameStartedEvent, GameStoppingEvent, RegistryEvent
+from Event import EventHandler, EventBus, GameStartedEvent, GameStoppingEvent, RegistryEvent, EVENT_BUS
 import Level
 import Renderer
 from Config import screen, PLAYER_SPEED
+from MCEvents import TickEvent
 
 pygame.init()
-
+icon = pygame.image.load("resources/textures/block/grass_block.png")
+pygame.display.set_icon(icon)
+pygame.display.set_caption("Minecraft 2D")
 level = Level.Level()
 Config.blocks = Blocks()
 renderer = Renderer.Renderer()
-event_bus = EventBus()
 block_texture_cache = dict()
 def init() -> None:
-    event_bus.post(RegistryEvent())
+    EVENT_BUS.post(RegistryEvent())
 
     Config.blocks.registerBlocks()
     print("Generating block texture cache...")
@@ -30,6 +32,8 @@ def render_tick() -> None:
 def input_tick() -> None:
     keys = pygame.key.get_pressed()
     """keys - for continuous input"""
+    if keys[pygame.MOUSEBUTTONDOWN]:
+        pass
     if keys[pygame.K_a]:
         level.player.pos.x -= 0.01 * PLAYER_SPEED
     if keys[pygame.K_d]:
@@ -42,16 +46,19 @@ def onGameStart() -> None:
     print("Game Started")
 def onGameStop() -> None:
     print("Game Stopping")
-event_bus.add(EventHandler(GameStartedEvent(), onGameStart))
-event_bus.add(EventHandler(GameStoppingEvent(), onGameStop))
+EVENT_BUS.add(EventHandler(GameStartedEvent(), onGameStart))
+EVENT_BUS.add(EventHandler(GameStoppingEvent(), onGameStop))
 init()
-event_bus.post(GameStartedEvent())
+EVENT_BUS.post(GameStartedEvent())
 while True:
+    EVENT_BUS.post(TickEvent.Pre())
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
-            event_bus.post(GameStoppingEvent())
+            EVENT_BUS.post(GameStoppingEvent())
             exit()
+            #EVENT_BUS.post(GameStoppedEvent())
             sys.exit()
     render_tick()
     pygame.display.flip()
     input_tick()
+    EVENT_BUS.post(TickEvent.Post())

@@ -29,18 +29,33 @@ class EventBus:
         for handler in self.event_handlers:
             if isinstance(handler.event, event.__class__):
                 handler.func()
+EVENT_BUS = EventBus()
 def SubscribeEvent(func):
     func._subscribed = True
     return func
-def EventBusSubscriber(cls):
-    cls._collected = []
 
+
+def EventBusSubscriber(cls):
+    print(f"Found EventBusSubscriber class {cls.__name__}")
     for name, attr in cls.__dict__.items():
         if callable(attr) and getattr(attr, "_subscribed", False):
-            if len(signature(attr)) != 1:
-                raise SyntaxError("An event listener should only have one argument, the subclass of an Event class!")
-            if issubclass(signature(attr)[0], Event):
-                pass
-            cls._collected.append(attr)
+
+            sig = signature(attr)
+            params = list(sig.parameters.values())
+
+            if len(params) != 1:
+                raise SyntaxError(
+                    f"{attr.__name__} must have exactly ONE parameter (event)"
+                )
+
+            param_type = params[0].annotation
+
+            if not isinstance(param_type, type) or not issubclass(param_type, Event):
+                raise TypeError(
+                    f"{attr.__name__} parameter must be subclass of Event"
+                )
+
+            # Register into global bus
+            EVENT_BUS.add(attr)
 
     return cls

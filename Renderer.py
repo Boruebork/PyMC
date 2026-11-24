@@ -5,7 +5,7 @@ import Block
 import Entity
 import Level
 from Block import Blocks
-from Config import screen, BLOCK_SIZE, WIDTH, HEIGHT
+from Config import screen, BLOCK_SIZE, SCREEN_WIDTH, SCREEN_HEIGHT
 
 
 def get_chunks_to_render(level : Level.Level) -> list[int]:
@@ -45,10 +45,10 @@ class EntityRenderer:
         #screen.blit(txt)
         #print(f'X {entity.hitbox_size[0]}; Y {entity.hitbox_size[1]}')
         pygame.draw.rect(screen, (255, 255, 255), (
-            (entity.pos.x - level.player.pos.x) * BLOCK_SIZE + WIDTH//2 - entity.hitbox_size[0]*BLOCK_SIZE//2,
-            (level.player.pos.y - entity.pos.y) * BLOCK_SIZE + HEIGHT//2 - entity.hitbox_size[1]//2*BLOCK_SIZE,
-            entity.hitbox_size[0]*BLOCK_SIZE,
-            entity.hitbox_size[1]*BLOCK_SIZE)
+            (entity.pos.x - level.player.pos.x) * BLOCK_SIZE + SCREEN_WIDTH // 2 - entity.hitbox_size[0] * BLOCK_SIZE // 2,
+            (level.player.pos.y - entity.pos.y) * BLOCK_SIZE + SCREEN_HEIGHT // 2 - entity.hitbox_size[1] // 2 * BLOCK_SIZE,
+            entity.hitbox_size[0] * BLOCK_SIZE,
+            entity.hitbox_size[1] * BLOCK_SIZE)
                          , 3)
 class PlayerRenderer(EntityRenderer):
     def __init__(self):

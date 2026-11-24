@@ -33,8 +33,33 @@ class Level:
         self.player = Player(Vector2(0, 0))
         self.entities.append(self.player)
         self.entities.append(Entity(Vector2(1, 1)))
+    def getChunkFromPos(self, pos : tuple[int, int]) -> Chunk | None:
+        id : int =  pos[1]//BLOCK_SIZE
+        for chunk in self.chunks:
+            if chunk.id == id:
+                return chunk
+        return None
+
     def spawn(self, entity : Entity, pos : Vector2):
         """spawn an entity at given coordinates"""
         entity.pos = pos
         self.entities.append(entity)
+    def changeBLockState(self, pos : tuple[int, int], block):
+        block_X = pos[0]//BLOCK_SIZE
+        block_Y = pos[1]//BLOCK_SIZE
+        chunk = self.getChunkFromPos((block_X, block_Y))
 
+
+def getAbsoluteMousePos(level : Level, mouse_x, mouse_y) -> tuple[int, int]:
+    """gets the absolute mouse position in the world, used for click detection block break/place entity interactions"""
+    player = level.player
+
+    camera_x = player.x - Config.SCREEN_WIDTH // 2
+    camera_y = player.y - Config.SCREEN_HEIGHT // 2
+
+    world_x = mouse_x + camera_x
+    world_y = mouse_y + camera_y
+
+    block_x = world_x / BLOCK_SIZE
+    block_y = world_y / BLOCK_SIZE
+    return block_x, block_y
